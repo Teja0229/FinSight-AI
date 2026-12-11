@@ -1,12 +1,26 @@
-
 import os
 import json
 import re
+import streamlit as st
 
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 
 load_dotenv()
+
+api_key = os.getenv("GROQ_API_KEY")
+
+if not api_key:
+    try:
+        api_key = st.secrets["GROQ_API_KEY"]
+    except (KeyError, FileNotFoundError):
+        raise ValueError("GROQ_API_KEY is missing. Configure it in Streamlit Secrets.")
+
+llm = ChatGroq(
+    model="openai/gpt-oss-120b",
+    temperature=0,
+    api_key=api_key
+)
 
 # Required output fields
 REQUIRED_KEYS = [
@@ -16,17 +30,7 @@ REQUIRED_KEYS = [
     "eps_expected"
 ]
 
-# Initialize Groq
-api_key = os.getenv("GROQ_API_KEY")
 
-if not api_key:
-    raise ValueError("GROQ_API_KEY is missing in your .env file")
-
-llm = ChatGroq(
-    model="openai/gpt-oss-120b",
-    temperature=0,
-    api_key=api_key
-)
 
 
 def extract(article_text):
